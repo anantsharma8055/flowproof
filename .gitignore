@@ -4,3 +4,4 @@ data/*.db
 .env
 .synapse/
 data/runs_archive/
+video/
