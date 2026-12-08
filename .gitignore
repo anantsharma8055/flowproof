@@ -5,3 +5,4 @@ data/*.db
 .synapse/
 data/runs_archive/
 video/
+.DS_Store
