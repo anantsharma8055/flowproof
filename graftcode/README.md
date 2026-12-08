@@ -20,3 +20,12 @@ uv run python cli/flowproof.py run --runs 3
 
 ## Live update
 `sh graftcode/demo/add_method.sh` adds `warrantyHistory` and restarts the gateway; `sh graftcode/demo/remove_method.sh` resets it.
+
+## Findings so far (Graftcode Gateway 1.5.2, Node.js module, run in Docker on ARM64)
+1. Export shape matters. `module.exports = ItOps;` failed every call with `Type ItOps not found` (while listing ItOps as available).
+   `module.exports = { ItOps };`, as in Graftcode's own MCP quick start, works.
+2. Arrays and objects come back as `<unsupported value>`. The generated output schema only allows string, integer or number, so methods return JSON text.
+3. The gateway advertises an output schema but returns no structured content, so the MCP SDK client raises an error after the call has already run.
+4. JavaScript has no optional parameters here: every parameter is `required`, typed `string | integer | number`, so agents fill filters they should omit.
+5. Only the first sentence of a method's comment becomes the tool description ("This changes data" was dropped), and tools carry no read-only annotations.
+6. Parameter names and per-parameter descriptions from JSDoc do reach the schema, unlike Synapse hosted mode, which drops query parameters.

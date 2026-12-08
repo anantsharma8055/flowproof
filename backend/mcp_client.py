@@ -49,6 +49,9 @@ class MultiMCP:
             await s.initialize()
             self.sessions[name] = s
             for t in (await s.list_tools()).tools:
+                # shortcut: relies on a private SDK cache. FlowProof reads text content only, and some servers (Graftcode) advertise an
+                # output schema but return no structured content, which makes the SDK raise after the call already ran. Upgrade: a public hook.
+                s._tool_output_schemas[t.name] = None
                 is_write, src = classify(t)
                 self.tools[f"{name}__{t.name}"] = {"server": name, "name": t.name, "description": t.description or "",
                                                     "inputSchema": t.inputSchema, "is_write": is_write, "write_source": src}
