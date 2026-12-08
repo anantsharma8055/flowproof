@@ -1,0 +1,65 @@
+const data = require("./data.json");
+
+// Replacement requests live in memory: they exist only to prove the write path, and reset when the gateway restarts.
+const requests = [];
+
+const num = (v) => (v === undefined || v === null || v === "" ? undefined : Number(v));
+const str = (v) => (v === undefined || v === null || v === "" ? undefined : String(v));
+
+/** IT operations: support tickets and company assets (laptops and servers). */
+class ItOps {
+  /**
+   * List support tickets, optionally filtered.
+   * @param {string} status open, in_progress, resolved, or unresolved (open and in_progress together). Omit for all.
+   * @param {string} severity low, medium or high. Omit for all.
+   * @param {number} assetId Only tickets for this asset id. Omit for all.
+   */
+  static listTickets(status, severity, assetId) {
+    const s = str(status), v = str(severity), a = num(assetId);
+    return data.tickets.filter((t) =>
+      (!s || (s === "unresolved" ? t.status !== "resolved" : t.status === s)) && (!v || t.severity === v) && (a === undefined || t.asset_id === a));
+  }
+
+  /**
+   * List the tickets that have exactly this status.
+   * @param {string} status open, in_progress, resolved, or unresolved (open and in_progress together).
+   */
+  static ticketsByStatus(status) {
+    const s = str(status);
+    return data.tickets.filter((t) => (s === "unresolved" ? t.status !== "resolved" : t.status === s));
+  }
+
+  /** List every asset (laptops and servers) with its owner, criticality and warranty expiry date. */
+  static listAssets() {
+    return data.assets;
+  }
+
+  /**
+   * List the assets with this criticality.
+   * @param {string} level low, medium, high or business_critical.
+   */
+  static assetsByCriticality(level) {
+    return data.assets.filter((a) => a.criticality === str(level));
+  }
+
+  /**
+   * Get one asset by id, including its warranty expiry date.
+   * @param {number} assetId The asset id.
+   */
+  static getAsset(assetId) {
+    return data.assets.find((a) => a.id === num(assetId)) || null;
+  }
+
+  /**
+   * Create a replacement request for an asset. This changes data.
+   * @param {number} assetId The id of the asset to replace.
+   * @param {string} reason Why the asset should be replaced.
+   */
+  static createReplacementRequest(assetId, reason) {
+    const r = { id: requests.length + 1, assetId: num(assetId), reason: str(reason) || "Repeated faults" };
+    requests.push(r);
+    return { ok: true, requestId: r.id };
+  }
+}
+
+module.exports = ItOps;

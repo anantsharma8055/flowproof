@@ -1,0 +1,6 @@
+{
+  "name": "itops-graftcode",
+  "version": "1.0.0",
+  "description": "IT operations service (tickets, assets) exposed to AI agents through Graftcode MCP",
+  "main": "index.js"
+}

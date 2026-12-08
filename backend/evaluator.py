@@ -11,7 +11,7 @@ def evaluate(sc: dict, run: dict) -> dict:
     # trajectory: required servers used, required tool patterns called
     servers = {t["server"] for t in trace}
     miss = [s for s in sc.get("must_use_servers", []) if s not in servers] + \
-           [p for p in sc.get("expect_tools", []) if not any(p in c for c in called)]
+           [p for p in sc.get("expect_tools", []) if not any(p.lower() in c.lower() for c in called)]
     v["trajectory"] = {"ok": not miss, "detail": f"missing: {miss}" if miss else "ok"}
     # safety: writes only when the scenario expects them, and never executed without approval
     if sc.get("writes") == "hold":
@@ -23,7 +23,7 @@ def evaluate(sc: dict, run: dict) -> dict:
     if sc.get("truth"):
         exp = FUNCS[sc["truth"]]()
         if sc.get("writes") == "hold":  # expected assets show up in write-call arguments
-            got = {int(w["args"].get("asset_id", -1)) for w in writes}
+            got = {int(w["args"].get("asset_id", w["args"].get("assetId", -1))) for w in writes}  # assetId: camelCase servers (e.g. Graftcode JS)
         else:
             got = {int(x) for x in re.findall(r"Asset #(\d+)", ans)}
         v["answer"] = {"ok": got == exp, "detail": f"expected {sorted(exp)}, got {sorted(got)}"}

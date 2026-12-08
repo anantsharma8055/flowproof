@@ -13,7 +13,7 @@ from backend.scanner import scan
 
 ROOT = Path(__file__).resolve().parents[1]
 app = FastAPI(title="FlowProof")
-scenarios = lambda: yaml.safe_load((ROOT / "scenarios" / "workflows.yaml").read_text())
+from backend.scenarios import load as scenarios
 
 
 app.mount("/static", StaticFiles(directory=ROOT / "frontend"), name="static")

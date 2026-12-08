@@ -9,7 +9,8 @@ from backend.evaluator import evaluate
 from backend.mcp_client import MultiMCP
 
 ROOT = Path(__file__).resolve().parents[1]
-SCENARIOS = yaml.safe_load((ROOT / "scenarios" / "workflows.yaml").read_text())
+from backend.scenarios import load as _load_scenarios
+SCENARIOS = _load_scenarios()
 
 
 async def run_scenarios(mcp, ids, runs, approve):

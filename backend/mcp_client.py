@@ -1,9 +1,11 @@
-"""Connects to several MCP servers over stdio; namespaces tools as <server>__<tool>; classifies read/write."""
+"""Connects to several MCP servers (stdio command, or HTTP/SSE url); namespaces tools as <server>__<tool>; classifies read/write."""
 import json, os, re
 from contextlib import AsyncExitStack
 from pathlib import Path
 from mcp import ClientSession, StdioServerParameters
+from mcp.client.sse import sse_client
 from mcp.client.stdio import stdio_client
+from mcp.client.streamable_http import streamablehttp_client
 from dotenv import load_dotenv
 
 WRITE_WORDS = re.compile(r"post|put|patch|delete|create|update|escalate|remove|send|submit|approve|cancel", re.I)
@@ -29,10 +31,20 @@ class MultiMCP:
         self.config = json.loads(Path(config_path).read_text())
         self.sessions, self.tools, self._stack = {}, {}, AsyncExitStack()
 
+    async def _open(self, c):
+        """A server entry is either {"command": ...} (stdio) or {"url": ..., "transport": "http"|"sse", "headers": {...}}."""
+        if "url" in c:
+            headers = expand(c.get("headers"))
+            if c.get("transport") == "sse":
+                return await self._stack.enter_async_context(sse_client(c["url"], headers=headers))
+            r, w, _ = await self._stack.enter_async_context(streamablehttp_client(c["url"], headers=headers))
+            return r, w
+        params = StdioServerParameters(command=c["command"], args=c.get("args", []), env=expand(c.get("env")), cwd=str(ROOT))
+        return await self._stack.enter_async_context(stdio_client(params))
+
     async def __aenter__(self):
         for name, c in self.config.items():
-            params = StdioServerParameters(command=c["command"], args=c.get("args", []), env=expand(c.get("env")), cwd=str(ROOT))
-            r, w = await self._stack.enter_async_context(stdio_client(params))
+            r, w = await self._open(c)
             s = await self._stack.enter_async_context(ClientSession(r, w))
             await s.initialize()
             self.sessions[name] = s
