@@ -6,9 +6,9 @@ so the same ground-truth checks apply.
 
 ## Run it (needs Docker)
 ```bash
-sh graftcode/run.sh        # builds the image (installs the Graftcode Gateway, gg) and starts it on http://localhost:8080
+sh graftcode/run.sh        # builds the image (installs the Graftcode Gateway, gg) and starts it on http://localhost:8090
 ```
-MCP endpoint: `http://localhost:8080/mcp` · Graftcode Vision portal: `http://localhost:8080/GV`
+MCP endpoint: `http://localhost:8090/mcp` · Graftcode Vision portal: `http://localhost:8090/GV`
 
 ## Point FlowProof at it
 ```bash
